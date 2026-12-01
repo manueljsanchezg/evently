@@ -22,6 +22,9 @@
           >
             Explorar Proveedores
           </button>
+          <button type="button" class="hover:text-gold transition" :class="activeTab === 'tendencias' ? 'text-gold underline underline-offset-8' : ''" @click="switchTab('tendencias')">
+            Tendencias
+          </button>
           <button type="button" class="hover:text-gold transition flex items-center gap-1.5" :class="activeTab === 'comparador' ? 'text-gold underline underline-offset-8' : ''" @click="switchTab('comparador')">
             Comparador
             <span class="bg-gold text-navy text-xs font-bold px-2 py-0.5 rounded-full">{{ compareList.length }}</span>
@@ -39,6 +42,7 @@
 
       <div class="md:hidden flex justify-around bg-navyLight py-2.5 text-xs border-t border-white/10">
         <button type="button" class="text-cream font-semibold" @click="switchTab('explorar')">Explorar</button>
+        <button type="button" class="text-cream font-semibold" @click="switchTab('tendencias')">Tendencias</button>
         <button type="button" class="text-cream font-semibold" @click="switchTab('comparador')">Comparador ({{ compareList.length }})</button>
         <button type="button" class="text-cream font-semibold" @click="switchTab('mievento')">Mi Evento ({{ selectedServices.length }})</button>
       </div>
@@ -166,6 +170,72 @@
               <p class="text-sm text-cream/80 leading-relaxed">{{ step.text }}</p>
             </div>
           </div>
+        </div>
+      </section>
+
+      <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+        <div class="bg-creamSoft rounded-2xl overflow-hidden shadow-sm gold-border grid md:grid-cols-2">
+          <div class="p-7 sm:p-10 flex flex-col justify-center">
+            <span class="text-xs font-bold uppercase tracking-widest text-goldDark">Ideas para celebrar en Sevilla</span>
+            <h2 class="font-serif text-3xl sm:text-4xl font-bold text-navy mt-2 mb-4">Tendencias Actuales en Eventos</h2>
+            <p class="text-sm text-navy/75 leading-relaxed mb-6">Descubre propuestas editoriales para bodas y celebraciones en Andalucía, con ideas prácticas y referencias de estilo antes de elegir proveedores.</p>
+            <button type="button" class="self-start bg-navy hover:bg-navyLight text-cream font-bold text-sm px-5 py-3 rounded-xl transition" @click="switchTab('tendencias')">
+              Explorar tendencias →
+            </button>
+          </div>
+          <div class="grid grid-cols-3 min-h-48 md:min-h-full">
+            <img v-for="trend in featuredTrends" :key="trend.id" :src="trend.image" :alt="trend.title" class="w-full h-full min-h-48 object-cover">
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <main v-if="activeTab === 'tendencias'" class="flex-1">
+      <section class="bg-navy text-cream py-14 sm:py-16 px-4">
+        <div class="max-w-5xl mx-auto text-center">
+          <span class="inline-block bg-white/10 text-gold text-xs font-semibold tracking-wider uppercase px-4 py-1.5 rounded-full mb-5 border border-gold/30">
+            Inspiración para celebrar en Sevilla y Andalucía
+          </span>
+          <h1 class="font-serif text-4xl sm:text-5xl font-bold leading-tight mb-5">Tendencias Actuales en Eventos</h1>
+          <p class="text-cream/85 text-base sm:text-lg max-w-3xl mx-auto">Ideas editoriales, consejos prácticos y referencias de estilo para dar forma a una celebración con personalidad.</p>
+        </div>
+      </section>
+
+      <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div class="flex flex-wrap gap-2.5 mb-8" aria-label="Filtrar tendencias por categoría">
+          <button
+            v-for="category in trendCategories"
+            :key="category"
+            type="button"
+            class="px-4 py-2 rounded-full text-sm font-semibold border transition"
+            :class="selectedTrendCategory === category ? 'bg-navy text-cream border-navy' : 'bg-creamSoft text-navy border-navy/15 hover:bg-navy/5'"
+            :aria-pressed="selectedTrendCategory === category"
+            @click="selectedTrendCategory = category"
+          >
+            {{ category }}
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+          <article v-for="trend in filteredTrends" :key="trend.id" class="bg-creamSoft rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition gold-border flex flex-col">
+            <div class="relative h-52">
+              <img :src="trend.image" :alt="trend.title" class="w-full h-full object-cover" loading="lazy">
+              <span class="absolute top-3 left-3 bg-navy/90 text-cream text-xs font-semibold px-3 py-1 rounded-full">{{ trend.category }}</span>
+            </div>
+            <div class="p-6 flex-1 flex flex-col">
+              <div class="flex-1">
+                <h2 class="font-serif text-xl font-bold text-navy leading-snug mb-2">{{ trend.title }}</h2>
+                <p class="text-sm text-navy/75 leading-relaxed mb-4 line-clamp-2">{{ trend.summary }}</p>
+              </div>
+              <div class="flex items-center justify-between mb-4">
+                <span class="text-xs font-semibold text-navy/60">{{ trend.readingTime }} min de lectura</span>
+                <a :href="trend.referenceUrl" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-navy/70 hover:text-navy underline underline-offset-4">{{ trend.referenceLabel }}</a>
+              </div>
+              <button type="button" class="w-full bg-navy hover:bg-navyLight text-cream text-sm font-bold py-3 rounded-xl transition" @click="openTrendDetail(trend)">
+                Leer tendencia
+              </button>
+            </div>
+          </article>
         </div>
       </section>
     </main>
@@ -541,6 +611,30 @@
       </div>
     </div>
 
+    <div v-if="trendDetailOpen && selectedTrend" class="fixed inset-0 z-50 bg-navy/75 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" :aria-labelledby="trendDetailTitleId" @click.self="closeTrendDetail">
+      <article class="bg-creamSoft text-navy rounded-2xl max-w-2xl w-full shadow-2xl relative max-h-[92vh] overflow-y-auto">
+        <div class="relative h-56 sm:h-72">
+          <img :src="selectedTrend.image" :alt="selectedTrend.title" class="w-full h-full object-cover">
+          <span class="absolute bottom-4 left-4 bg-navy/90 text-cream text-xs font-semibold px-3 py-1.5 rounded-full">{{ selectedTrend.category }}</span>
+          <button type="button" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-cream text-navy hover:bg-gold flex items-center justify-center font-bold" aria-label="Cerrar artículo" @click="closeTrendDetail">✕</button>
+        </div>
+        <div class="p-6 sm:p-8">
+          <span class="text-xs font-bold uppercase tracking-wider text-goldDark">{{ selectedTrend.readingTime }} min de lectura · Evently Editorial</span>
+          <h2 :id="trendDetailTitleId" class="font-serif text-2xl sm:text-3xl font-bold text-navy mt-2 mb-5">{{ selectedTrend.title }}</h2>
+          <div class="space-y-4 text-sm leading-7 text-navy/80">
+            <p v-for="paragraph in selectedTrend.article" :key="paragraph">{{ paragraph }}</p>
+          </div>
+          <p class="bg-cream border border-gold/40 rounded-xl p-4 mt-5 text-sm leading-relaxed"><strong class="text-navy">Presupuesto orientativo:</strong> {{ selectedTrend.budget }} <span class="text-navy/60">Estimación general; el precio final depende de fechas, alcance y proveedor.</span></p>
+          <a :href="selectedTrend.referenceUrl" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-sm font-semibold text-navy/70 hover:text-navy underline underline-offset-4 mt-5">
+            {{ selectedTrend.detailReferenceLabel }} ↗
+          </a>
+          <button type="button" class="w-full bg-[#FFFCBA] hover:bg-goldDark text-[#071932] font-bold py-3.5 px-4 rounded-xl transition shadow-sm mt-5" @click="browseTrendProviders(selectedTrend)">
+            Ver proveedores reales de {{ selectedTrend.category }} con precio cerrado →
+          </button>
+        </div>
+      </article>
+    </div>
+
     <div v-if="preventaModalOpen" class="fixed inset-0 z-50 bg-navy/75 backdrop-blur-sm flex items-center justify-center p-4" @click.self="closePreventaModal">
       <div class="bg-navy text-cream rounded-2xl max-w-md w-full p-7 sm:p-8 shadow-2xl relative border border-gold/40">
         <button type="button" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-white/10 hover:bg-gold hover:text-navy flex items-center justify-center font-bold" @click="closePreventaModal">✕</button>
@@ -585,6 +679,17 @@
 </template>
 
 <script setup lang="ts">
+const trendCategories = [
+  'Todas',
+  'Flores y Decoración',
+  'Haciendas y Espacios',
+  'Catering y Gastronomía',
+  'Música y DJ',
+  'Fotografía'
+] as const
+
+type TrendCategory = Exclude<typeof trendCategories[number], 'Todas'>
+
 interface Provider {
   id: number
   name: string
@@ -615,10 +720,139 @@ interface SelectedService {
   total: number
 }
 
+interface Trend {
+  id: number
+  category: TrendCategory
+  providerCategory: Provider['category']
+  title: string
+  summary: string
+  readingTime: number
+  image: string
+  referenceUrl: string
+  referenceLabel: string
+  detailReferenceLabel: string
+  budget: string
+  article: string[]
+}
+
+const trends: Trend[] = [
+  {
+    id: 1,
+    category: 'Flores y Decoración',
+    providerCategory: 'Floristería',
+    title: 'Arreglos florales silvestres y centros suspendidos',
+    summary: 'Flores de temporada, follajes con movimiento y composiciones aéreas aportan una sensación natural y envolvente a las celebraciones andaluzas.',
+    readingTime: 3,
+    image: 'https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=1200&q=85',
+    referenceUrl: 'https://www.vogue.es/novias',
+    referenceLabel: 'Inspiración en Vogue Novias',
+    detailReferenceLabel: 'Explorar más inspiración en Vogue España',
+    budget: 'Entre 600 y 1.800 € para decoración floral de una celebración mediana, según volumen, flor elegida e instalación.',
+    article: [
+      'Las flores de aspecto silvestre funcionan especialmente bien en fincas y patios andaluces: mezclan variedades de temporada, verdes ligeros y alturas desiguales para que el conjunto parezca espontáneo, aunque esté cuidadosamente diseñado. En Sevilla, elegir flor de temporada y de proximidad ayuda a mantener frescura y controlar el presupuesto.',
+      'Para crear un punto focal sin llenar cada mesa, combina centros bajos que permitan conversar con una instalación suspendida sobre la mesa principal o la zona de bienvenida. Consulta con antelación la altura del techo, los puntos de anclaje y los permisos del espacio; para celebraciones al aire libre, acuerda también un plan alternativo por viento o calor.',
+      'Comparte con la florista una paleta breve, fotos del lugar y el plano de mesas antes de pedir propuestas. Decide qué piezas pueden reutilizarse durante el evento —por ejemplo, trasladando arreglos de ceremonia al cóctel— y pide que el presupuesto detalle transporte, montaje y desmontaje.'
+    ]
+  },
+  {
+    id: 2,
+    category: 'Haciendas y Espacios',
+    providerCategory: 'Espacios',
+    title: 'Haciendas sevillanas con patios al aire libre e iluminación cálida',
+    summary: 'Los patios históricos ganan intimidad al caer la tarde con guirnaldas, luz indirecta y recorridos cómodos entre ceremonia, cóctel y cena.',
+    readingTime: 4,
+    image: 'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=1200&q=85',
+    referenceUrl: 'https://www.revistaad.es',
+    referenceLabel: 'Ver espacios en Revista AD',
+    detailReferenceLabel: 'Descubrir espacios e ideas en Architectural Digest España',
+    budget: 'Alquiler orientativo de 3.500 a 6.000 € o más; puede variar por temporada, horario, aforo y servicios incluidos.',
+    article: [
+      'Una hacienda con patio permite que el propio espacio marque el ritmo de la celebración. Planifica una secuencia sencilla: bienvenida en el patio, cóctel en una zona sombreada y cena donde la iluminación pueda acompañar la transición del atardecer a la noche.',
+      'La luz cálida de guirnaldas, faroles y puntos indirectos realza la arquitectura sin competir con ella. Antes de contratar decoración, pregunta qué iluminación ya está instalada, dónde hay tomas eléctricas y qué sistemas de fijación están permitidos. En verano, el confort depende tanto de la sombra y la ventilación como de la estética.',
+      'Durante la visita, comprueba el recorrido accesible entre espacios, el plan para lluvia o temperaturas extremas, los límites de sonido y la hora de cierre. Solicita un presupuesto desglosado con alquiler, mobiliario, personal, limpieza y posibles suplementos para conocer el coste real.'
+    ]
+  },
+  {
+    id: 3,
+    category: 'Catering y Gastronomía',
+    providerCategory: 'Catering',
+    title: 'Estaciones gastronómicas en vivo y cóctel prolongado',
+    summary: 'Una propuesta dinámica que combina bocados locales, estaciones atendidas al momento y alternativas para distintos gustos y necesidades.',
+    readingTime: 3,
+    image: 'https://images.unsplash.com/photo-1555244162-803834f70033?auto=format&fit=crop&w=1200&q=85',
+    referenceUrl: 'https://www.elle.com/es/living/',
+    referenceLabel: 'Tendencias gastro en ELLE',
+    detailReferenceLabel: 'Leer reportaje relacionado en ELLE',
+    budget: 'Entre 45 y 110 € por persona como orientación para cóctel y estaciones; bebidas, duración y personal pueden cambiar la cifra.',
+    article: [
+      'Las estaciones en vivo convierten el cóctel en una experiencia más flexible: los invitados se mueven, prueban varios bocados y encuentran opciones adaptadas a sus preferencias. En Andalucía se pueden integrar productos de temporada y recetas locales sin que el menú se vuelva demasiado pesado.',
+      'El equilibrio está en dimensionar bien cada punto. Como referencia, combina variedad fría y caliente con una o dos estaciones preparadas al momento, y distribúyelas para evitar colas. Confirma con el catering cuántas personas atenderán cada estación, cuánto tiempo permanecerá abierta y cómo se conservarán los alimentos con calor.',
+      'Antes de cerrar el menú, comparte alergias y requisitos dietéticos, solicita alternativas equivalentes y acuerda una prueba de platos. Pide que la propuesta detalle bebidas, menaje, personal y duración del servicio; así podrás comparar presupuestos con el mismo alcance.'
+    ]
+  },
+  {
+    id: 4,
+    category: 'Música y DJ',
+    providerCategory: 'Música',
+    title: 'Sesiones híbridas: DJ + saxo o violín en directo',
+    summary: 'La mezcla de DJ y música en directo aporta un comienzo elegante y una pista flexible que se adapta al ambiente de cada momento.',
+    readingTime: 3,
+    image: 'https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&fit=crop&w=1200&q=85',
+    referenceUrl: 'https://www.telva.com/novias.html',
+    referenceLabel: 'Ideas musicales en Telva',
+    detailReferenceLabel: 'Descubrir ideas musicales en Telva',
+    budget: 'Entre 600 y 1.500 € como rango orientativo para DJ con intervención en directo; desplazamiento y equipo técnico pueden añadirse.',
+    article: [
+      'Una sesión híbrida permite cambiar de energía sin interrumpir la celebración: el DJ cubre los cambios de ambiente y el saxo o el violín suma presencia en momentos concretos, como la entrada, el cóctel o el primer bloque de baile.',
+      'Define con el grupo los momentos y la duración de cada intervención, además de las canciones imprescindibles y las que prefieres evitar. En patios o haciendas, confirma con el espacio los límites de sonido, el horario y las necesidades de electricidad, microfonía y protección frente a la intemperie.',
+      'Pide una propuesta que aclare si el precio incluye equipo, montaje, desplazamiento y horas extra. Una llamada previa con el DJ y el músico para revisar el repertorio, las transiciones y el orden del evento ayuda a que el formato combinado suene cohesionado.'
+    ]
+  },
+  {
+    id: 5,
+    category: 'Fotografía',
+    providerCategory: 'Fotografía',
+    title: 'Fotografía editorial espontánea y analógica',
+    summary: 'Una mirada documental combina instantes naturales, retratos con luz disponible y algunos detalles de película para una historia personal.',
+    readingTime: 3,
+    image: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=85',
+    referenceUrl: 'https://www.harpersbazaar.com/es/',
+    referenceLabel: 'Estilo visual en Harper’s Bazaar',
+    detailReferenceLabel: 'Explorar estilo visual en Harper’s Bazaar',
+    budget: 'Entre 1.200 y 2.000 € para cobertura fotográfica de evento, orientativo según horas, equipo, edición y entregables.',
+    article: [
+      'La fotografía editorial espontánea prioriza gestos y escenas reales frente a una sucesión de posados. Una cobertura documental puede convivir con retratos breves y planificados para que la pareja o las personas anfitrionas tengan imágenes cuidadas sin perderse el evento.',
+      'La luz de Sevilla cambia con rapidez y puede ser intensa en exteriores. Comparte los horarios y localizaciones con el fotógrafo para elegir el momento de los retratos, y reserva unos minutos bajo sombra. Si te interesa la película analógica, pregunta cuántos carretes se contemplan y cómo se integra con la entrega digital.',
+      'Revisa galerías completas de eventos similares, no solo una selección de redes sociales. El contrato debería concretar horas de cobertura, plazo de entrega, número aproximado de imágenes, copias de seguridad y derechos de uso; confirma también si los desplazamientos están incluidos.'
+    ]
+  },
+  {
+    id: 6,
+    category: 'Flores y Decoración',
+    providerCategory: 'Floristería',
+    title: 'Mesas imperiales con mantelería de lino natural',
+    summary: 'Lino con textura, vajilla sencilla y pequeños detalles florales crean mesas largas acogedoras y elegantes sin recargar la composición.',
+    readingTime: 3,
+    image: 'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=1200&q=85',
+    referenceUrl: 'https://www.elmueble.com',
+    referenceLabel: 'Montajes de mesa en El Mueble',
+    detailReferenceLabel: 'Ver montajes de mesa en El Mueble',
+    budget: 'Entre 35 y 90 € por persona para una puesta en mesa con alquiler de textiles, vajilla y decoración sencilla.',
+    article: [
+      'Las mesas imperiales funcionan muy bien en patios y salones alargados porque reúnen a los invitados y aportan continuidad visual. El lino natural suma textura y combina con madera, cerámica y tonos suaves; una paleta reducida mantiene el conjunto sereno.',
+      'Para que resulte cómoda, calcula espacio suficiente por comensal y deja pasillos claros para el servicio. Alterna pequeños arreglos florales con velas seguras y elementos bajos, de manera que la decoración no obstaculice la conversación ni el acceso a platos y copas.',
+      'Pide muestras de tejido y confirma si el alquiler incluye transporte, montaje, lavado y posibles cargos por manchas. Aclara también quién aporta vajilla, cristalería y servilletas, y solicita un plano de montaje para comprobar que la propuesta encaja con las dimensiones del espacio.'
+    ]
+  }
+]
+
 const activeTab = ref('explorar')
 const filterCategory = ref('Todas')
 const filterCity = ref('Todas')
 const filterEvent = ref('Todos')
+const selectedTrendCategory = ref<(typeof trendCategories)[number]>('Todas')
+const trendDetailOpen = ref(false)
+const selectedTrend = ref<Trend | null>(null)
 const compareList = ref<number[]>([])
 const selectedServices = ref<SelectedService[]>([])
 const detailModalOpen = ref(false)
@@ -641,6 +875,7 @@ const cookiePreferencesOpen = ref(false)
 const analyticsCookies = ref(false)
 
 const legalModalTitleId = 'evently-legal-title'
+const trendDetailTitleId = 'evently-trend-title'
 const legalTitle = computed(() => {
   if (legalSection.value === 'aviso') return 'Aviso Legal'
   if (legalSection.value === 'privacidad') return 'Política de Privacidad'
@@ -688,6 +923,10 @@ const filteredProviders = computed(() => providers.filter(provider =>
   (filterEvent.value === 'Todos' || provider.eventType === filterEvent.value)
 ))
 
+const filteredTrends = computed(() => trends.filter(trend =>
+  selectedTrendCategory.value === 'Todas' || trend.category === selectedTrendCategory.value
+))
+const featuredTrends = computed(() => trends.slice(0, 3))
 const comparedProviders = computed(() => compareList.value.map(id => providers.find(provider => provider.id === id)).filter((provider): provider is Provider => Boolean(provider)))
 const eventTotal = computed(() => selectedServices.value.reduce((total, service) => total + service.total, 0))
 const detailTotal = computed(() => detailProvider.value ? (detailProvider.value.pricingType === 'per_person' ? detailProvider.value.basePrice * modalGuests.value : detailProvider.value.basePrice) : 0)
@@ -695,6 +934,24 @@ const detailTotal = computed(() => detailProvider.value ? (detailProvider.value.
 function switchTab(tab: string) {
   activeTab.value = tab
   if (import.meta.client) window.scrollTo({ top: 0, behavior: 'smooth' })
+}
+
+function openTrendDetail(trend: Trend) {
+  selectedTrend.value = trend
+  trendDetailOpen.value = true
+}
+
+function closeTrendDetail() {
+  trendDetailOpen.value = false
+  selectedTrend.value = null
+}
+
+function browseTrendProviders(trend: Trend) {
+  filterCategory.value = trend.providerCategory
+  filterCity.value = 'Todas'
+  filterEvent.value = 'Todos'
+  closeTrendDetail()
+  switchTab('explorar')
 }
 
 function resetFilters() {
